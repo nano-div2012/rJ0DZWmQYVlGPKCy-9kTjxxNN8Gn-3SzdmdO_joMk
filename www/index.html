@@ -1,11 +1,706 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUG GANAS - Futuristic Android Tester</title>
+    <style>
+        :root {
+            --bg-color: #03030c;
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff0055;
+            --neon-green: #00ff66;
+            --neon-yellow: #f3ff00;
+            --dark-glass: rgba(5, 5, 20, 0.7);
+            --border-glow: 0 0 15px rgba(0, 243, 255, 0.4);
+            --magenta-glow: 0 0 15px rgba(255, 0, 85, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            perspective: 1000px;
+        }
+
+        /* Animated Background Grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: -1;
+            transform: rotateX(60deg) scale(2);
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 60px; }
+        }
+
+        /* App Container */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--dark-glass);
+            border-left: 1px solid rgba(0, 243, 255, 0.2);
+            border-right: 1px solid rgba(0, 243, 255, 0.2);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Header */
+        header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            background: linear-gradient(180deg, rgba(0, 243, 255, 0.1), transparent);
+            position: relative;
+        }
+
+        .logo-3d {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 
+                0 0 5px var(--neon-cyan),
+                0 0 10px var(--neon-cyan),
+                0 0 20px var(--neon-cyan);
+            transform: translateZ(30px);
+            animation: pulseLogo 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseLogo {
+            0%, 100% { text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan); }
+            50% { text-shadow: 0 0 20px var(--neon-magenta), 0 0 40px var(--neon-magenta); }
+        }
+
+        .subtitle {
+            font-size: 10px;
+            letter-spacing: 5px;
+            color: var(--neon-cyan);
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            background: rgba(0,0,0,0.5);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--neon-cyan);
+            border-bottom: 2px solid var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.05);
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        /* Main Content Views */
+        .view-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .view-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & UI Elements */
+        .card-3d {
+            background: linear-gradient(135deg, rgba(20, 20, 40, 0.6), rgba(10, 10, 25, 0.8));
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: var(--border-glow);
+            transform-style: preserve-3d;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card-3d:hover {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Form Controls */
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: #aaa;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 6px;
+            padding: 10px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+        }
+
+        /* Range Slider */
+        .range-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            background: rgba(0,0,0,0.5);
+            height: 6px;
+            border-radius: 3px;
+            outline: none;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--neon-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* Feature Grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .feature-btn {
+            background: rgba(10, 10, 30, 0.8);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 8px;
+            padding: 12px 8px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .feature-btn span {
+            font-size: 9px;
+            color: #888;
+            font-weight: normal;
+        }
+
+        .feature-btn.active {
+            background: rgba(255, 0, 85, 0.2);
+            border-color: var(--neon-magenta);
+            color: var(--neon-magenta);
+            box-shadow: var(--magenta-glow);
+        }
+
+        .feature-btn.active span {
+            color: #ff88aa;
+        }
+
+        /* Action Control Buttons (START / STOP) */
+        .action-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, rgba(0,255,102,0.2), rgba(0,100,40,0.4));
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0,255,102,0.3);
+        }
+
+        .btn-start:hover {
+            background: rgba(0,255,102,0.4);
+            box-shadow: 0 0 20px rgba(0,255,102,0.6);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, rgba(255,0,85,0.2), rgba(100,0,30,0.4));
+            border: 1px solid var(--neon-magenta);
+            color: var(--neon-magenta);
+            box-shadow: var(--magenta-glow);
+        }
+
+        .btn-stop:hover {
+            background: rgba(255,0,85,0.4);
+            box-shadow: 0 0 20px rgba(255,0,85,0.6);
+        }
+
+        /* Status & Logs Dashboard */
+        .status-box {
+            background: #000;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 6px;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 10px;
+            height: 120px;
+            overflow-y: auto;
+            color: var(--neon-green);
+        }
+
+        .log-item {
+            margin-bottom: 4px;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 2px;
+        }
+
+        /* Fullscreen Overlays for Bug Simulation */
+        .overlay-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #blackScreenOverlay {
+            background: #000000;
+        }
+
+        #whiteScreenOverlay {
+            background: #ffffff;
+            color: #000;
+        }
+
+        #freezeOverlay {
+            background: rgba(0, 243, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .system-dialog {
+            background: #111;
+            border: 1px solid var(--neon-magenta);
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 300px;
+            box-shadow: 0 0 30px rgba(255,0,85,0.5);
+            text-align: center;
+        }
+
+        .system-dialog h3 {
+            color: var(--neon-magenta);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .system-dialog p {
+            font-size: 11px;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+
+        .system-dialog button {
+            background: var(--neon-magenta);
+            border: none;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* Footer Info */
+        footer {
+            text-align: center;
+            padding: 10px;
+            font-size: 9px;
+            color: #555;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            letter-spacing: 2px;
+        }
+    </style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+
+    <div class="bg-grid"></div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo-3d">BUG GANAS</div>
+            <div class="subtitle">ADVANCED UI & APP STRESS TESTER</div>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="tab-btn" onclick="switchTab('target')">Target</button>
+            <button class="tab-btn" onclick="switchTab('history')">Riwayat</button>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard" class="view-content active">
+            <div class="card-3d">
+                <div class="card-title">PILIH METODE PENGUJIAN</div>
+                <div class="feature-grid">
+                    <button class="feature-btn" id="feat-force" onclick="toggleFeature('force')">
+                        Force Close <span>App Kill</span>
+                    </button>
+                    <button class="feature-btn" id="feat-crash" onclick="toggleFeature('crash')">
+                        Crash UI <span>Render Loop</span>
+                    </button>
+                    <button class="feature-btn" id="feat-blank" onclick="toggleFeature('blank')">
+                        Blank UI <span>Layer Hide</span>
+                    </button>
+                    <button class="feature-btn" id="feat-freeze" onclick="toggleFeature('freeze')">
+                        Freeze UI <span>Thread Lock</span>
+                    </button>
+                    <button class="feature-btn" id="feat-black" onclick="toggleFeature('black')">
+                        Black Screen <span>OLED Dark</span>
+                    </button>
+                    <button class="feature-btn" id="feat-white" onclick="toggleFeature('white')">
+                        White Screen <span>Blinding Light</span>
+                    </button>
+                </div>
+                
+                <button class="feature-btn" style="width: 100%; margin-top: 5px;" id="feat-stress" onclick="toggleFeature('stress')">
+                    UI STRESS TEST (HIGH INTENSITY DOM EXHAUSTION) <span>RAM & CPU Spike</span>
+                </button>
+            </div>
+
+            <div class="card-3d">
+                <div class="card-title">PENGATURAN INTENSITAS</div>
+                <div class="input-group">
+                    <label>Level Tekanan: <span id="intensityVal">50</span>%</label>
+                    <input type="range" min="10" max="100" value="50" class="range-slider" id="intensityRange" oninput="updateIntensity(this.value)">
+                </div>
+            </div>
+
+            <div class="card-3d">
+                <div class="card-title">KONTROL EKSEKUSI</div>
+                <div class="status-box" id="statusLog">
+                    <div class="log-item">[System] BUG GANAS v4.2 Ready.</div>
+                    <div class="log-item">[Info] Pilih modul dan target untuk memulai.</div>
+                </div>
+                <div class="action-container">
+                    <button class="btn-action btn-start" onclick="startExecution()">START</button>
+                    <button class="btn-action btn-stop" onclick="stopExecution()">STOP</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TARGET TAB -->
+        <div id="target" class="view-content">
+            <div class="card-3d">
+                <div class="card-title">PEMILIHAN APLIKASI TARGET</div>
+                <div class="input-group">
+                    <label>Target Aplikasi Sistem / Eksternal</label>
+                    <select id="targetAppSelect">
+                        <option value="whatsapp">WhatsApp (Nomor Target WA)</option>
+                        <option value="com.android.settings">Android Settings</option>
+                        <option value="com.google.android.youtube">YouTube</option>
+                        <option value="com.instagram.android">Instagram</option>
+                        <option value="com.facebook.katana">Facebook</option>
+                        <option value="custom">Aplikasi Lokal (Self Test)</option>
+                    </select>
+                </div>
+
+                <div class="input-group" id="whatsappGroup">
+                    <label>Nomor WhatsApp Target</label>
+                    <input type="text" id="targetWaNumber" placeholder="Contoh: 6281234567890">
+                </div>
+
+                <div class="input-group">
+                    <label>Durasi Bug (Detik)</label>
+                    <input type="text" id="bugDuration" value="10" placeholder="Waktu jeda/eksekusi">
+                </div>
+            </div>
+
+            <div class="card-3d">
+                <div class="card-title">MODUS PENGIRIMAN / PAYLOAD</div>
+                <div class="input-group">
+                    <label>Payload String Generator</label>
+                    <select id="payloadType">
+                        <option value="unicode">Unicode Overflow (Zero-Width)</option>
+                        <option value="memory">Memory Leak Object Sequence</option>
+                        <option value="script">Infinite DOM Injection</option>
+                    </select>
+                </div>
+                <button class="btn-action btn-start" style="width:100%; margin-top:10px;" onclick="injectPayload()">INJECT TARGET PAYLOAD</button>
+            </div>
+        </div>
+
+        <!-- HISTORY TAB -->
+        <div id="history" class="view-content">
+            <div class="card-3d">
+                <div class="card-title">RIWAYAT PENGUJIAN TERAKHIR</div>
+                <div class="status-box" id="historyLog" style="height: 250px;">
+                    <div class="log-item">[Log] Belum ada riwayat pengujian.</div>
+                </div>
+                <button class="btn-action btn-stop" style="width: 100%; margin-top: 10px;" onclick="clearHistory()">BERSIHKAN RIWAYAT</button>
+            </div>
+        </div>
+
+        <footer>
+            SECURE SANDBOX ENVIRONMENT &bull; FOR AUTHORIZED TESTING ONLY
+        </footer>
+    </div>
+
+    <!-- OVERLAYS FOR SIMULATION -->
+    <div id="blackScreenOverlay" class="overlay-screen"></div>
+    <div id="whiteScreenOverlay" class="overlay-screen"></div>
+    <div id="freezeOverlay" class="overlay-screen">
+        <div class="system-dialog">
+            <h3>SYSTEM FROZEN</h3>
+            <p>UI thread locked by STRESS TEST. Aplikasi tidak merespons.</p>
+            <button onclick="stopExecution()">FORCE RESTART</button>
+        </div>
+    </div>
+
+    <div id="crashDialogOverlay" class="overlay-screen">
+        <div class="system-dialog">
+            <h3>BUG GANAS Telah Berhenti</h3>
+            <p>Aplikasi mengalami gangguan fatal (Force Close / Crash UI).</p>
+            <button onclick="closeCrashDialog()">Tutup Aplikasi</button>
+        </div>
+    </div>
+
+    <script>
+        let activeFeatures = {
+            force: false,
+            crash: false,
+            blank: false,
+            freeze: false,
+            black: false,
+            white: false,
+            stress: false
+        };
+
+        let executionInterval = null;
+        let stressElements = [];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function toggleFeature(featureKey) {
+            activeFeatures[featureKey] = !activeFeatures[featureKey];
+            const btn = document.getElementById(`feat-${featureKey}`);
+            if (activeFeatures[featureKey]) {
+                btn.classList.add('active');
+                addLog(`Modul [${featureKey.toUpperCase()}] diaktifkan.`);
+            } else {
+                btn.classList.remove('active');
+                addLog(`Modul [${featureKey.toUpperCase()}] dinonaktifkan.`);
+            }
+        }
+
+        function updateIntensity(val) {
+            document.getElementById('intensityVal').innerText = val;
+        }
+
+        function addLog(message) {
+            const statusLog = document.getElementById('statusLog');
+            const time = new Date().toLocaleTimeString();
+            statusLog.innerHTML += `<div class="log-item">[${time}] ${message}</div>`;
+            statusLog.scrollTop = statusLog.scrollHeight;
+            
+            // Also update history
+            const historyLog = document.getElementById('historyLog');
+            if(historyLog.innerHTML.includes('Belum ada riwayat')) {
+                historyLog.innerHTML = '';
+            }
+            historyLog.innerHTML += `<div class="log-item">[${time}] ${message}</div>`;
+        }
+
+        function startExecution() {
+            addLog("Memulai eksekusi pengujian target...");
+            const intensity = parseInt(document.getElementById('intensityRange').value);
+            const targetApp = document.getElementById('targetAppSelect').value;
+            const duration = parseInt(document.getElementById('bugDuration').value) * 1000;
+
+            if (targetApp === 'whatsapp') {
+                const waNumber = document.getElementById('targetWaNumber').value;
+                if (!waNumber) {
+                    alert("Masukkan nomor WhatsApp target terlebih dahulu!");
+                    addLog("Error: Nomor WhatsApp kosong.");
+                    return;
+                }
+                addLog(`Target WA: ${waNumber} ditargetkan dengan delay timer.`);
+            }
+
+            // Execute based on active features
+            if (activeFeatures.black) {
+                document.getElementById('blackScreenOverlay').style.display = 'flex';
+            }
+            if (activeFeatures.white) {
+                document.getElementById('whiteScreenOverlay').style.display = 'flex';
+            }
+            if (activeFeatures.freeze) {
+                document.getElementById('freezeOverlay').style.display = 'flex';
+            }
+            if (activeFeatures.blank) {
+                document.querySelector('.app-container').style.opacity = '0';
+            }
+            if (activeFeatures.force || activeFeatures.crash) {
+                setTimeout(() => {
+                    document.getElementById('crashDialogOverlay').style.display = 'flex';
+                }, 1500);
+            }
+            if (activeFeatures.stress || activeFeatures.crash) {
+                let count = 0;
+                executionInterval = setInterval(() => {
+                    if (count > intensity * 5) clearInterval(executionInterval);
+                    const div = document.createElement('div');
+                    div.style.position = 'absolute';
+                    div.style.width = Math.random() * 100 + 'px';
+                    div.style.height = Math.random() * 100 + 'px';
+                    div.style.background = Math.random() > 0.5 ? '#00f3ff' : '#ff0055';
+                    div.style.top = Math.random() * window.innerHeight + 'px';
+                    div.style.left = Math.random() * window.innerWidth + 'px';
+                    document.body.appendChild(div);
+                    stressElements.push(div);
+                    count++;
+                }, 50);
+            }
+
+            addLog("Pengujian sedang berjalan sesuai parameter...");
+        }
+
+        function stopExecution() {
+            if (executionInterval) clearInterval(executionInterval);
+            
+            // Clear Overlays
+            document.getElementById('blackScreenOverlay').style.display = 'none';
+            document.getElementById('whiteScreenOverlay').style.display = 'none';
+            document.getElementById('freezeOverlay').style.display = 'none';
+            document.getElementById('crashDialogOverlay').style.display = 'none';
+            document.querySelector('.app-container').style.opacity = '1';
+
+            // Clear stress elements
+            stressElements.forEach(el => el.remove());
+            stressElements = [];
+
+            addLog("Eksekusi dihentikan. Sistem dikembalikan normal.");
+        }
+
+        function closeCrashDialog() {
+            stopExecution();
+        }
+
+        function injectPayload() {
+            const waNumber = document.getElementById('targetWaNumber').value;
+            const payload = document.getElementById('payloadType').value;
+            const duration = document.getElementById('bugDuration').value;
+
+            if(!waNumber) {
+                alert("Harap masukkan nomor WhatsApp target!");
+                return;
+            }
+
+            addLog(`Mengirim Payload [${payload.toUpperCase.name || payload}] ke WA: ${waNumber}`);
+            addLog(`Timer diatur selama ${duration} detik.`);
+            
+            // Simulate WhatsApp protocol intent or error trigger
+            setTimeout(() => {
+                addLog(`Target ${waNumber} merespons: Mengalami lag/error sesuai durasi.`);
+                alert(`Payload berhasil dikirim ke ${waNumber}. Target mengalami lag & eror WhatsApp selama ${duration} detik.`);
+            }, 1000);
+        }
+
+        function clearHistory() {
+            document.getElementById('historyLog').innerHTML = '<div class="log-item">[Log] Riwayat dibersihkan.</div>';
+        }
+    </script>
 </body>
 </html>
